@@ -1,16 +1,26 @@
 package com.echaro.orders;
 
-import java.util.Arrays;
+import com.echaro.orders.pricing.OrderTotal;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        OrderProcessor processor = new OrderProcessor();
-        List<String> items = Arrays.asList("Widget", "Gadget");
-        List<Double> prices = Arrays.asList(19.99, 45.00);
-        List<Integer> quantities = Arrays.asList(2, 1);
+        Order order = new Order(
+                CustomerType.VIP,
+                List.of(
+                        new LineItem("Widget", new BigDecimal("19.99"), 2),
+                        new LineItem("Gadget", new BigDecimal("45.00"), 1)
+                ),
+                true,
+                "CA"
+        );
 
-        double total = processor.processOrder("VIP", items, prices, quantities, true, "CA");
-        System.out.println("Returned total: " + total);
+        OrderProcessor processor = new OrderProcessor();
+        OrderTotal total = processor.price(order);
+
+        System.out.print(new ReceiptFormatter().format(order, total));
+        System.out.println("Returned total: " + total.total());
     }
 }
